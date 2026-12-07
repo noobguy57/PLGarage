@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     command: --event-scheduler=ON
     environment:
-      MARIADB_ROOT_PASSWORD: local-water-24
+      MARIADB_ROOT_PASSWORD: PLG
       MARIADB_DATABASE: PLGarage
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect"]
@@ -14,19 +14,14 @@ services:
       retries: 5
     volumes:
       - "./database:/var/lib/mysql"
-    ports:
-      - "127.0.0.1:3306:3306"
   plgarage:
     build: .
     container_name: PLGarage
     restart: unless-stopped
-    environment:
-      ASPNETCORE_HTTP_PORTS: "8080;10051"
     ports:
-      - "0.0.0.0:10050:8080/tcp"
-      - "127.0.0.1:10051:10051/tcp"
+      - 10050:10050/tcp
     healthcheck:
-      test: curl --fail http://localhost:8080/api/GetInstanceName || exit 1
+      test: curl --fail http://localhost:10050/api/GetInstanceName || exit 1
       timeout: 10s
       retries: 5
       interval: 5s

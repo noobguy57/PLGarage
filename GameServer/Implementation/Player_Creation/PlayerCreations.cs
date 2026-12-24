@@ -934,52 +934,7 @@ namespace GameServer.Implementation.Player_Creation
                     races_started_this_week = creation.RacesStartedThisWeek,
                     races_won = creation.RacesWon,
                     race_type = creation.RaceType.ToString(),
-                    rank = (int)Sql.Window.RowNumber(f => 
-                        sort_column == SortColumn.coolness ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Coolness) : f.OrderByDesc(creation.Coolness)) :
-                        sort_column == SortColumn.created_at ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.CreatedAt) : f.OrderByDesc(creation.CreatedAt)) :
-                        sort_column == SortColumn.races_started ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RacesStarted) : f.OrderByDesc(creation.RacesStarted)) :
-                        sort_column == SortColumn.races_started_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RacesStartedThisWeek) : f.OrderByDesc(creation.RacesStartedThisWeek)) :
-                        sort_column == SortColumn.races_started_this_month ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RacesStartedThisMonth) : f.OrderByDesc(creation.RacesStartedThisMonth)) :
-                        sort_column == SortColumn.rating_up ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RatingUp) : f.OrderByDesc(creation.RatingUp)) :
-                        sort_column == SortColumn.rating_up_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RatingUpThisWeek) : f.OrderByDesc(creation.RatingUpThisWeek)) :
-                        sort_column == SortColumn.rating_up_this_month ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.RatingUpThisMonth) : f.OrderByDesc(creation.RatingUpThisMonth)) :
-                        sort_column == SortColumn.hearts ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Hearts) : f.OrderByDesc(creation.Hearts)) :
-                        sort_column == SortColumn.hearts_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.HeartsThisWeek) : f.OrderByDesc(creation.HeartsThisWeek)) :
-                        sort_column == SortColumn.hearts_this_month ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.HeartsThisMonth) : f.OrderByDesc(creation.HeartsThisMonth)) :
-                        sort_column == SortColumn.rating ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Rating) : f.OrderByDesc(creation.Rating)) :
-                        sort_column == SortColumn.downloads ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Downloads) : f.OrderByDesc(creation.Downloads)) :
-                        sort_column == SortColumn.downloads_last_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.DownloadsLastWeek) : f.OrderByDesc(creation.DownloadsLastWeek)) :
-                        sort_column == SortColumn.downloads_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.DownloadsThisWeek) : f.OrderByDesc(creation.DownloadsThisWeek)) :
-                        sort_column == SortColumn.views ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Views) : f.OrderByDesc(creation.Views)) :
-                        sort_column == SortColumn.views_last_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.ViewsLastWeek) : f.OrderByDesc(creation.ViewsLastWeek)) :
-                        sort_column == SortColumn.views_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.ViewsThisWeek) : f.OrderByDesc(creation.ViewsThisWeek)) :
-                        sort_column == SortColumn.points_yesterday ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.PointsYesterday) : f.OrderByDesc(creation.PointsYesterday)) :
-                        sort_column == SortColumn.points_today ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.PointsToday) : f.OrderByDesc(creation.PointsToday)) :
-                        sort_column == SortColumn.points_this_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.PointsThisWeek) : f.OrderByDesc(creation.PointsThisWeek)) :
-                        sort_column == SortColumn.points_last_week ? 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.PointsLastWeek) : f.OrderByDesc(creation.PointsLastWeek)) : 
-                            (sort_order == SortOrder.asc ? f.OrderBy(creation.Points) : f.OrderByDesc(creation.Points))),
+                    rank = 0
                     rating_down = creation.RatingDown,
                     rating_up = creation.RatingUp,
                     scoreboard_mode = creation.ScoreboardMode,
@@ -1012,6 +967,9 @@ namespace GameServer.Implementation.Player_Creation
                 .ExpandProjectables()
                 .ToLinqToDB()
                 .ToList();
+
+                for (int i = 0; i < creations.Count; i++)
+                    creations[i].rank = pageStart + i + 1;
 
             var resp = new Response<List<player_creations>>
             {

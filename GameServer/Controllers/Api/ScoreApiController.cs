@@ -272,27 +272,43 @@ namespace GameServer.Controllers.Api
                 });
 
             var sort = sortBy ?? "totalxp";
-
-            var orderedQuery = sort switch
-            {
-                "onlineraces" => projected.OrderByDescending(u => u.Races),
-                "onlinewins" => projected.OrderByDescending(u => u.Wins),
-                "longestwinstreak" => projected.OrderByDescending(u => u.LongestWinStreak),
-                "currentstreak" => projected.OrderByDescending(u => u.CurrentStreak),
-                "longesthangtime" => projected.OrderByDescending(u => u.Airtime),
-                "longestdrift" => projected.OrderByDescending(u => u.Drift),
-                "modmiles" => projected.OrderByDescending(u => u.ModMiles),
-                "skillrating" => projected.OrderByDescending(u => u.SkillRating),
-                _ => projected.OrderByDescending(u => u.RaceXp + u.CreationXp)
-            };
-
             var skip = (page - 1) * perPage;
-            var rows = orderedQuery
-                .ThenBy(u => u.UserId)
-                .Skip(skip)
-                .Take(perPage)
-                .ToList();
 
+            List<int> pageIds;
+            if (sort.ToLowerInvariant() == "skillrating")
+            {
+                pageIds = projected
+                    .OrderByDescending(u => u.SkillRating)
+                    .ThenBy(u => u.UserId)
+                    .Skip(skip).Take(perPage)
+                    .Select(u => u.UserId)
+                    .ToList();
+            }
+            else
+            {
+                var ordered = sort.ToLowerInvariant() switch
+                {
+                    "onlineraces" => filtered.OrderByDescending(u => u.OnlineRaces),
+                    "onlinewins" => filtered.OrderByDescending(u => u.OnlineWins),
+                    "longestwinstreak" => filtered.OrderByDescending(u => u.LongestWinStreak),
+                    "currentstreak" => filtered.OrderByDescending(u => u.WinStreak),
+                    "longesthangtime" => filtered.OrderByDescending(u => u.LongestHangTime),
+                    "longestdrift" => filtered.OrderByDescending(u => u.LongestDrift),
+                    "modmiles" => filtered.OrderByDescending(u => u.ModMiles),
+                    _ => filtered.OrderByDescending(u => u.TotalXPPS3 + u.TotalXPPSP + u.TotalXPPSV)
+                };
+                pageIds = ordered
+                    .ThenBy(u => u.UserId)
+                    .Skip(skip).Take(perPage)
+                    .Select(u => u.UserId)
+                    .ToList();
+            }
+
+            var rowsById = projected
+                .Where(u => pageIds.Contains(u.UserId))
+                .ToList()
+                .ToDictionary(u => u.UserId);
+            var rows = pageIds.Where(rowsById.ContainsKey).Select(pid => rowsById[pid]).ToList();
             IEnumerable<object> results = rows.Select((u, i) => new
             {
                 rank = skip + i + 1,

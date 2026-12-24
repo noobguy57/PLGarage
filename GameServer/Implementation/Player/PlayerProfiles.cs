@@ -83,7 +83,18 @@ namespace GameServer.Implementation.Player
         {
             var requestedBy = session.User;
             var presence = Session.GetPresence(database, id, session.Platform, session.IsMNR).ToString();
+            var myXp = database.Users
+                .Where(u => u.UserId == id)
+                .Select(u => (float?)u.TotalXP(session.Platform))
+                .FirstOrDefault();
+            int xpRank = 0;
+            if (myXp != null)
+            {
+                float xp = myXp.Value;
+                xpRank = 1 + database.Users.Count(u => u.TotalXP(session.Platform) > xp);
+            }
             var profile = database.Users
+                .Where(user => user.UserId == id)
                 .Select(user => new PlayerProfileResponse {
                     id = user.UserId,
                     player_id = user.UserId,
@@ -110,7 +121,7 @@ namespace GameServer.Implementation.Player
                     points = user.Points(session.Platform).ToString("0.0", CultureInfo.InvariantCulture),
                     presence = presence,
                     quote = user.Quote != null ? user.Quote.Replace("\0", "") : "",
-                    rank = (int)Sql.Window.RowNumber(f => f.OrderByDesc(user.TotalXP(session.Platform))),
+                    rank = xpRank,
                     updated_at = user.UpdatedAt.ToString("yyyy-MM-ddThh:mm:sszzz"),
                     username = user.Username,
                     win_streak = user.WinStreak,
@@ -135,7 +146,7 @@ namespace GameServer.Implementation.Player
                 })
                 .ExpandProjectables()
                 .ToLinqToDB()
-                .FirstOrDefault(match => match.player_id == id);
+                .FirstOrDefault();
 
             if (profile == null)
             {

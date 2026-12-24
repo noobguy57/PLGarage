@@ -934,7 +934,7 @@ namespace GameServer.Implementation.Player_Creation
                     races_started_this_week = creation.RacesStartedThisWeek,
                     races_won = creation.RacesWon,
                     race_type = creation.RaceType.ToString(),
-                    rank = 0
+                    rank = 0,
                     rating_down = creation.RatingDown,
                     rating_up = creation.RatingUp,
                     scoreboard_mode = creation.ScoreboardMode,
